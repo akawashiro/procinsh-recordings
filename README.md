@@ -1,7 +1,37 @@
 # procinsh recordings
 
-Explore Linux process activity in the [procinsh SPACE viewer](https://akawashiro.github.io/procinsh/main/demo/replay/space/).
+Explore Linux process activity in [procinsh](https://github.com/akawashiro/procinsh) SPACE. Open a replay link to download and play the recording in your browser. No installation is required.
 
-Download a `.json.gz` file from [Releases](https://github.com/akawashiro/procinsh-recordings/releases) and drop it onto the viewer, or use **Load file**. Leave the file compressed. Your browser opens it locally without uploading it. No installation is required.
+## Linux compression pipeline
 
-Recordings can contain process arguments, paths, usernames and network addresses. Only publish reviewed recordings from dedicated environments.
+[Play in SPACE](https://akawashiro.github.io/procinsh-recordings/replay/space/?url=https%3A%2F%2Fakawashiro.github.io%2Fprocinsh-recordings%2Flinux-pipeline.json.gz) · [Download .json.gz](https://github.com/akawashiro/procinsh-recordings/releases/download/pipeline-v1/linux-pipeline.json.gz) · 16.4 MB download · 257 MB expanded · 195.6 seconds
+
+[![SPACE replay of the Linux compression pipeline](linux-pipeline.png)](https://akawashiro.github.io/procinsh-recordings/replay/space/?url=https%3A%2F%2Fakawashiro.github.io%2Fprocinsh-recordings%2Flinux-pipeline.json.gz)
+
+Follow the pipes from `tar` through two `gzip` processes to `sha256sum`. Look for CPU activity on the compressor, reads of kernel module files and new process IDs as the pipeline restarts.
+
+```sh
+while true; do
+  tar cf - /usr/lib/modules | gzip -1 | gzip -d | sha256sum
+done
+```
+
+Captured in a dedicated x86-64 QEMU/KVM guest running Ubuntu 26.04.1 LTS, Linux 7.0.0-48-generic, 4 vCPUs and 4 GiB RAM with [procinsh ab465a32](https://github.com/akawashiro/procinsh/commit/ab465a32).
+
+SHA-256 of the compressed file is `4b65e6179b9aa72037cb44e1cb7af41702217cdca155d775ff1080416d417c6a`.
+
+## Open a downloaded recording
+
+Download a `.json.gz` file from [Releases](https://github.com/akawashiro/procinsh-recordings/releases) and drop it onto the [viewer](https://akawashiro.github.io/procinsh-recordings/replay/space/), or use **Load file**. Leave the file compressed. The browser reads it locally without uploading it.
+
+## Share a replay
+
+Use an HTTPS URL that allows anonymous browser requests from the viewer origin. When hosting on a different origin, enable CORS on the file and any redirects. The example uses the GitHub Pages copy of the release asset. The browser reads the entire recording before playback. Both compressed and expanded data must fit within 1 GiB each.
+
+```js
+const replay = new URL("https://akawashiro.github.io/procinsh-recordings/replay/space/");
+replay.searchParams.set("url", "https://akawashiro.github.io/procinsh-recordings/linux-pipeline.json.gz");
+console.log(replay.href);
+```
+
+Only share public URLs. Recordings can contain process arguments, paths, usernames and network addresses. Review the contents before publishing.
