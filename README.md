@@ -20,6 +20,12 @@ Captured in a dedicated x86-64 QEMU/KVM guest running Ubuntu 26.04.1 LTS, Linux 
 
 SHA-256 of the compressed file is `4b65e6179b9aa72037cb44e1cb7af41702217cdca155d775ff1080416d417c6a`.
 
+## Chromium and YouTube
+
+[Play in SPACE](https://akawashiro.github.io/procinsh-recordings/replay/space/?url=https%3A%2F%2Fakawashiro.github.io%2Fprocinsh-recordings%2Fchromium-youtube.json.gz) · [Download .json.gz](https://github.com/akawashiro/procinsh-recordings/releases/download/chromium-youtube-v1/chromium-youtube.json.gz) · 19.7 MB download · 421 MB expanded · 101.5 seconds
+
+Follow Chromium from an empty tab to YouTube playback in an Ubuntu 26.04.1 guest. Search for `17592` and press Enter to focus the renderer. Change the search to `chrome` to see its connections to the network, audio and GPU processes. Select a line to highlight its endpoints.
+
 ## Open a downloaded recording
 
 Download a `.json.gz` file from [Releases](https://github.com/akawashiro/procinsh-recordings/releases) and drop it onto the [viewer](https://akawashiro.github.io/procinsh-recordings/replay/space/), or use **Load file**. Leave the file compressed. The browser reads it locally without uploading it.

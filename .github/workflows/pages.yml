@@ -20,19 +20,21 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: akawashiro/procinsh
-          ref: 6a45be11b2fa3a9e8f84de0402002541b6c2d341
+          ref: b49f3cc953f4212fb48b655b529307fd9293f656
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
       - run: npm --prefix web ci && npm --prefix web run build:replay
-      - name: Copy reviewed recording from GitHub Releases
+      - name: Copy reviewed recordings from GitHub Releases
         working-directory: web/dist-replay
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release download pipeline-v1 --repo "$GITHUB_REPOSITORY" --pattern linux-pipeline.json.gz
           echo '4b65e6179b9aa72037cb44e1cb7af41702217cdca155d775ff1080416d417c6a  linux-pipeline.json.gz' | sha256sum --check
+          gh release download chromium-youtube-v1 --repo "$GITHUB_REPOSITORY" --pattern chromium-youtube.json.gz
+          echo 'cfec5d1deec023dc45d4fa75fec1d00acb09438c81a1eb3884728364fd94f8a2  chromium-youtube.json.gz' | sha256sum --check
       - uses: actions/upload-pages-artifact@v4
         with:
           path: web/dist-replay
