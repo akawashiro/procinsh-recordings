@@ -1,0 +1,50 @@
+name: Publish SPACE recordings
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/pages.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # Pin the viewer so shared links keep working across procinsh releases.
+      - uses: actions/checkout@v6
+        with:
+          repository: akawashiro/procinsh
+          ref: 6a45be11b2fa3a9e8f84de0402002541b6c2d341
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm --prefix web ci && npm --prefix web run build:replay
+      - name: Copy reviewed recording from GitHub Releases
+        working-directory: web/dist-replay
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download pipeline-v1 --repo "$GITHUB_REPOSITORY" --pattern linux-pipeline.json.gz
+          echo '4b65e6179b9aa72037cb44e1cb7af41702217cdca155d775ff1080416d417c6a  linux-pipeline.json.gz' | sha256sum --check
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: web/dist-replay
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
