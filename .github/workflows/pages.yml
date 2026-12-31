@@ -35,6 +35,8 @@ jobs:
           echo '4b65e6179b9aa72037cb44e1cb7af41702217cdca155d775ff1080416d417c6a  linux-pipeline.json.gz' | sha256sum --check
           gh release download chromium-youtube-v1 --repo "$GITHUB_REPOSITORY" --pattern chromium-youtube.json.gz
           echo 'cfec5d1deec023dc45d4fa75fec1d00acb09438c81a1eb3884728364fd94f8a2  chromium-youtube.json.gz' | sha256sum --check
+          gh release download firefox-youtube-v1 --repo "$GITHUB_REPOSITORY" --pattern firefox-youtube.json.gz
+          echo 'be9879e78b0f188b7c60409ed3f2af845ff3ef44243d5009a6d5e4455fbd1aff  firefox-youtube.json.gz' | sha256sum --check
       - uses: actions/upload-pages-artifact@v4
         with:
           path: web/dist-replay
